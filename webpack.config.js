@@ -90,17 +90,29 @@ module.exports = (_env, argv) => {
         filename: 'remoteEntry.js',
         exposes: { './App': './src/App' },
         // Host-provided singletons only. Never add @netsapiens/flow-sdk here.
+        //
+        // `import: false` = take the host's copy, and bundle no fallback copy.
+        // The fallbacks were never downloaded in the portal (Flow always
+        // supplies these three), but the platform analyser still scans them:
+        // loglevel's copy raised `document-cookie` and `raw-web-storage`, and
+        // react / react-dom raised `react-internals`. Without the fallbacks the
+        // bundle carries none of those. Checked on doc46 (Flow 46.0.0): the
+        // app loaded only remoteEntry.js, its own chunk and the SDK chunk.
         shared: {
-          react: { singleton: true, requiredVersion: '^19.2.0', eager: false },
+          react: {
+            singleton: true,
+            requiredVersion: '^19.2.0',
+            import: false,
+          },
           'react-dom': {
             singleton: true,
             requiredVersion: '^19.2.0',
-            eager: false,
+            import: false,
           },
           loglevel: {
             singleton: true,
             requiredVersion: '^1.9.2',
-            eager: false,
+            import: false,
           },
         },
       }),
