@@ -1,6 +1,6 @@
 {
   "name": "crexendo-kb-help",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "author": "Crexendo",
   "private": true,
   "description": "Opens the live Crexendo knowledge base article for the page or form you are on, in a resizable tray inside Flow.",

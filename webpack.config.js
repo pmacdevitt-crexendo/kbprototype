@@ -40,12 +40,14 @@ module.exports = (_env, argv) => {
     entry: {},
     // REQUIRED: verification rejects a bundle without source maps.
     devtool: 'source-map',
-    experiments: { outputModule: true },
+    // CLASSIC SCRIPT ENTRY, on purpose. The ES-module entry (flow-sdk 0.4,
+    // `experiments.outputModule` + `library: { type: 'module' }`) needs the
+    // host to serve an integrity probe; doc46 does not, and refuses it with
+    // "Integrity probe not served (404); module entries are not loaded".
+    // A classic entry loads on every Flow build. Move to the module entry only
+    // once every target server supports it (MIGRATION-0.3.x-TO-0.4.x.md Part 2).
     output: {
       path: path.resolve(__dirname, 'dist'),
-      // REQUIRED with outputModule, so chunks can carry an integrity value.
-      chunkFormat: 'array-push',
-      chunkLoading: 'jsonp',
       publicPath: isProduction ? 'auto' : `http://localhost:${DEV_PORT}/`,
       filename: isProduction ? '[name].[contenthash].js' : '[name].js',
       chunkFilename: isProduction ? '[id].[contenthash].js' : '[id].js',
@@ -86,7 +88,6 @@ module.exports = (_env, argv) => {
       new ModuleFederationPlugin({
         name: MODULE_NAME,
         filename: 'remoteEntry.js',
-        library: { type: 'module' },
         exposes: { './App': './src/App' },
         // Host-provided singletons only. Never add @netsapiens/flow-sdk here.
         shared: {
